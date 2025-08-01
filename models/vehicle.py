@@ -1,36 +1,36 @@
-from db.conn import getDb
+from db.conn import get_db
 from flask import Flask
 
 
-def createVehicle(vin, manufacturer, model, fleetId, owner, status):
-    conn = getDb()
+def create_vehicle(vin, manufacturer, model, fleet_id, owner, status):
+    conn = get_db()
     cursor = conn.cursor(dictionary=True)
     query = """
         INSERT INTO vehicles 
-        (vin, manufacturer, model, fleetId, owner, status, created_at, updated_at)
+        (vin, manufacturer, model, fleet_id, owner, status, created_at, updated_at)
         VALUES (%s, %s, %s, %s, %s, %s, NOW(), NOW())
     """
-    cursor.execute(query, (vin, manufacturer, model, fleetId,
+    cursor.execute(query, (vin, manufacturer, model, fleet_id,
                    owner, status))
     conn.commit()
-    vehicleId = cursor.lastrowid
+    vehicle_id = cursor.lastrowid
     cursor.close()
-    return vehicleId
+    return vehicle_id
 
 
-def getVehicleById(vehicleId):
-    conn = getDb()
+def get_vehicle_by_id(vehicle_id):
+    conn = get_db()
     cursor = conn.cursor(dictionary=True)
     cursor.execute(
-        "SELECT * FROM vehicles WHERE vehicle_id = %s", (vehicleId,))
+        "SELECT * FROM vehicles WHERE vehicle_id = %s", (vehicle_id,))
     vehicle = cursor.fetchone()
     cursor.close()
     return vehicle
 
 
-def listVehicles(offset=0, limit=100):
-    conn = getDb()
-    cursor = conn.cursor()
+def list_vehicles(offset=0, limit=100):
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
     query = "SELECT * FROM vehicles ORDER BY vehicle_id LIMIT %s OFFSET %s"
     cursor.execute(query, (limit, offset))
     vehicles = cursor.fetchall()
@@ -38,11 +38,11 @@ def listVehicles(offset=0, limit=100):
     return vehicles
 
 
-def deleteVehicle(vehicleId):
-    conn = getDb()
+def delete_vehicle(vehicle_id):
+    conn = get_db()
     cursor = conn.cursor()
-    cursor.execute("DELETE FROM vehicles WHERE vehicle_id = %s", (vehicleId,))
+    cursor.execute("DELETE FROM vehicles WHERE vehicle_id = %s", (vehicle_id,))
     conn.commit()
-    deletedRows = cursor.rowcount
+    deleted_rows = cursor.rowcount
     cursor.close()
-    return deletedRows > 0
+    return deleted_rows > 0

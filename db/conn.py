@@ -7,7 +7,7 @@ import mysql.connector
 load_dotenv()
 
 
-def getDb():
+def get_db():
     if 'db' not in g:
         g.db = mysql.connector.connect(
             host=os.environ.get('H'),
@@ -19,7 +19,7 @@ def getDb():
     return g.db
 
 
-def closeDb(e=None):
+def close_db(e=None):
     db = g.pop('db', None)
     if db is not None:
         db.close()
