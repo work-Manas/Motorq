@@ -1,5 +1,4 @@
 from db.conn import get_db
-from flask import Flask
 
 
 def create_vehicle(vin, manufacturer, model, fleet_id, owner, status):
@@ -7,8 +6,8 @@ def create_vehicle(vin, manufacturer, model, fleet_id, owner, status):
     cursor = conn.cursor(dictionary=True)
     query = """
         INSERT INTO vehicles 
-        (vin, manufacturer, model, fleet_id, owner, status, created_at, updated_at)
-        VALUES (%s, %s, %s, %s, %s, %s, NOW(), NOW())
+        (vin, manufacturer, model, fleet_id, owner, status, created_at)
+        VALUES (%s, %s, %s, %s, %s, %s, NOW())
     """
     cursor.execute(query, (vin, manufacturer, model, fleet_id,
                    owner, status))
@@ -46,3 +45,21 @@ def delete_vehicle(vehicle_id):
     deleted_rows = cursor.rowcount
     cursor.close()
     return deleted_rows > 0
+
+
+def get_vehicle_by_vin(vin):
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM vehicles WHERE vin = %s", (vin,))
+    vehicle = cursor.fetchone()
+    cursor.close()
+    return vehicle
+
+
+def get_vehicles_by_fleet(fleet_id):
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM vehicles WHERE fleet_id = %s", (fleet_id,))
+    vehicles = cursor.fetchall()
+    cursor.close()
+    return vehicles

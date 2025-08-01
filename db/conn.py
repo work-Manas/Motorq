@@ -1,6 +1,5 @@
 import os
 from dotenv import load_dotenv
-# per req db connection.
 from flask import g
 import mysql.connector
 
